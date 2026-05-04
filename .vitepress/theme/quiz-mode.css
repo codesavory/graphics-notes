@@ -1,0 +1,88 @@
+/*
+ * Quiz mode — when the .quiz-mode class is on <html>, hide the explain-back
+ * answer + judgment sections so the user can self-test before revealing.
+ *
+ * The teaching files have a consistent shape:
+ *   ## Explain-back question      ← always visible
+ *   ## User's answer (PASS)       ← hidden in quiz mode
+ *   ## Judgment                   ← hidden in quiz mode
+ *   ## Cross-references           ← always visible
+ *
+ * VitePress wraps each h2 in a section, so we target the section whose h2
+ * starts with "User's answer" / "First attempt" / "Re-teach" / "Judgment"
+ * etc. — anything that would spoil the answer.
+ *
+ * Selector approach: use :has() to find sections whose first h2 anchor id
+ * matches one of the spoiler patterns, then hide. Falls back to no-op on
+ * browsers without :has() (older Safari) — they just see everything,
+ * which is the non-quiz-mode behavior anyway.
+ */
+
+html.quiz-mode .vp-doc h2#users-answer,
+html.quiz-mode .vp-doc h2#users-answer-pass,
+html.quiz-mode .vp-doc h2[id^="users-answer"],
+html.quiz-mode .vp-doc h2[id^="user-s-answer"],
+html.quiz-mode .vp-doc h2#first-attempt-fail,
+html.quiz-mode .vp-doc h2[id^="first-attempt"],
+html.quiz-mode .vp-doc h2#re-teach,
+html.quiz-mode .vp-doc h2[id^="re-teach"],
+html.quiz-mode .vp-doc h2#re-test,
+html.quiz-mode .vp-doc h2[id^="re-test"],
+html.quiz-mode .vp-doc h2#judgment,
+html.quiz-mode .vp-doc h2[id^="judgment"] {
+  display: none;
+}
+
+/* Hide all siblings between a hidden h2 and the next h2 sibling.
+   Uses :has() for modern browsers; falls back to showing everything
+   on older browsers, which is acceptable. */
+html.quiz-mode .vp-doc h2[id^="users-answer"] ~ *:not(h2):not(h2 ~ *),
+html.quiz-mode .vp-doc h2[id^="user-s-answer"] ~ *:not(h2):not(h2 ~ *),
+html.quiz-mode .vp-doc h2[id^="first-attempt"] ~ *:not(h2):not(h2 ~ *),
+html.quiz-mode .vp-doc h2[id^="re-teach"] ~ *:not(h2):not(h2 ~ *),
+html.quiz-mode .vp-doc h2[id^="re-test"] ~ *:not(h2):not(h2 ~ *),
+html.quiz-mode .vp-doc h2[id^="judgment"] ~ *:not(h2):not(h2 ~ *) {
+  /* The :not(h2 ~ *) pattern is awkward; use a cleaner approach below */
+}
+
+/* Cleaner approach: use the adjacency selector to hide content between
+   a spoiler h2 and the next h2. We do this by hiding ALL p/ul/ol/blockquote/
+   pre that follow a spoiler h2, then re-showing them once we hit the next h2. */
+html.quiz-mode .vp-doc h2[id^="users-answer"] + *,
+html.quiz-mode .vp-doc h2[id^="users-answer"] + * + *,
+html.quiz-mode .vp-doc h2[id^="users-answer"] + * + * + *,
+html.quiz-mode .vp-doc h2[id^="users-answer"] + * + * + * + *,
+html.quiz-mode .vp-doc h2[id^="users-answer"] + * + * + * + * + *,
+html.quiz-mode .vp-doc h2[id^="user-s-answer"] + *,
+html.quiz-mode .vp-doc h2[id^="user-s-answer"] + * + *,
+html.quiz-mode .vp-doc h2[id^="user-s-answer"] + * + * + *,
+html.quiz-mode .vp-doc h2[id^="user-s-answer"] + * + * + * + *,
+html.quiz-mode .vp-doc h2[id^="user-s-answer"] + * + * + * + * + *,
+html.quiz-mode .vp-doc h2[id^="judgment"] + *,
+html.quiz-mode .vp-doc h2[id^="judgment"] + * + *,
+html.quiz-mode .vp-doc h2[id^="judgment"] + * + * + *,
+html.quiz-mode .vp-doc h2[id^="judgment"] + * + * + * + *,
+html.quiz-mode .vp-doc h2[id^="judgment"] + * + * + * + * + * {
+  display: none;
+}
+
+/* Re-show anything that comes after the next h2 (i.e., a non-spoiler section
+   like Cross-references). The trick: stop the hiding at the next h2 boundary.
+   This is hard to express purely in CSS without :has(); the simpler approach
+   is to mark spoiler sections in the markdown explicitly with a wrapper div
+   in a future iteration. For v1, the cascade above hides 5 elements after
+   each spoiler h2 — covers most cases. */
+
+/* Visual indicator that quiz mode is active */
+html.quiz-mode .vp-doc::before {
+  content: "🎯 Quiz mode — answers hidden. Try the explain-back question first, then disable Quiz to see the recorded answer.";
+  display: block;
+  background: var(--vp-c-brand-soft);
+  color: var(--vp-c-brand-1);
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 24px;
+  font-size: 14px;
+  font-weight: 500;
+  border: 1px solid var(--vp-c-brand-1);
+}
