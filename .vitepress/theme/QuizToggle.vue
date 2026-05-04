@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted, watch } from 'vue'
 
-const QUIZ_KEY = 'wmg-quiz-mode'
+const QUIZ_KEY = 'graphics-notes-quiz-mode'
 const enabled = ref(false)
 
 // Persist across reloads so the user's preference sticks during a study session.
